@@ -25,14 +25,27 @@ export async function fetchAdminBookings(params?: {
   booking_reference?: string;
   is_multi_day?: boolean;
 }): Promise<Booking[]> {
-  const resp = await api.get<Booking[] | { results: Booking[] }>(
-    "/api/admin/bookings/",
-    { params }
-  );
-  // Handle both paginated and bare-list responses.
-  const data = resp.data;
-  if (Array.isArray(data)) return data;
-  return data.results ?? [];
+  // The backend returns at most `limit` bookings (default 100, newest
+  // created first), so page with offset until a short page comes back.
+  // Without this, older-created bookings for future dates vanished from
+  // the calendar and lists.
+  const PAGE = 200;
+  const MAX_PAGES = 25;
+  const all: Booking[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const resp = await api.get<Booking[] | { results: Booking[] }>(
+      "/api/admin/bookings/",
+      { params: { ...params, limit: PAGE, offset: page * PAGE } }
+    );
+    // Handle both paginated and bare-list responses.
+    const data = resp.data;
+    const rows = Array.isArray(data) ? data : data.results ?? [];
+    all.push(...rows);
+    if (rows.length < PAGE) break;
+  }
+  // A booking created mid-paging shifts offsets by one; drop repeats.
+  const seen = new Set<number>();
+  return all.filter((b) => !seen.has(b.id) && (seen.add(b.id), true));
 }
 
 export async function fetchAdminBooking(id: number | string): Promise<Booking> {
