@@ -738,6 +738,8 @@ the version without a new store build.
 Newest first. Add new entries at the top with the date in ISO
 format.
 
+- 2026-12-05: Upload quote screen (admin): Home button next to Paste job, pick a screenshot or photo with expo-image-picker (JPEG/PNG only, HEIC re-encoded), optional car, POST multipart `file` + `car_id` to `/api/admin/bookings/from-quote/` (60s timeout, 422 car picker like Paste job). `src/screens/UploadQuoteScreen.tsx`, `createBookingFromQuote` in `src/api/bookings.ts`. No PDF yet (needs a document picker, store build). Needs backend deployed first. JS only, OTA safe for 0.2.0.
+
 - 2026-11-18: Edit booking pickers: driver choosers (edit form, extra vehicle card, booking detail, per-day driver) now use the bounded VehiclePickerModal (new getLabel prop) instead of Paper Menu, so no list snaps back on release. JS only, OTA safe for 0.2.0.
 
 - 2026-11-18: Vehicle picker fix. Paper Menu could not scroll long fleets (snapped back to top). New shared `src/components/VehiclePickerModal.tsx` (native Modal + FlatList, bounded height) now used for the vehicle pickers in NewBookingScreen (create/edit, extra vehicles) and PasteJobScreen. OTA safe.
