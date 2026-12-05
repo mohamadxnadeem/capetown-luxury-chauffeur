@@ -2,6 +2,7 @@ import { api } from "./client";
 import type {
   Booking,
   BookingDay,
+  BookingFromQuotePayload,
   BookingFromTextPayload,
   BookingFromTextResponse,
   BookingFormOptions,
@@ -69,6 +70,30 @@ export async function createBookingFromText(
     "/api/admin/bookings/from-text/",
     payload,
     { timeout: 60_000 }
+  );
+  return resp.data;
+}
+
+// Uploads a photo or screenshot of a quote; Claude reads it on the server and
+// creates a pending booking. Same 60s timeout as from-text.
+export async function createBookingFromQuote(
+  payload: BookingFromQuotePayload
+): Promise<BookingFromTextResponse> {
+  const form = new FormData();
+  form.append("file", {
+    uri: payload.fileUri,
+    name: payload.filename,
+    type: payload.mimeType,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } as any);
+  if (payload.car_id != null) form.append("car_id", String(payload.car_id));
+  const resp = await api.post<BookingFromTextResponse>(
+    "/api/admin/bookings/from-quote/",
+    form,
+    {
+      timeout: 60_000,
+      headers: { "Content-Type": "multipart/form-data" },
+    }
   );
   return resp.data;
 }

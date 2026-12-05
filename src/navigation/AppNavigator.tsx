@@ -16,6 +16,7 @@ import LoginScreen from "@/screens/LoginScreen";
 import BookingDetailScreen from "@/screens/BookingDetailScreen";
 import NewBookingScreen from "@/screens/NewBookingScreen";
 import PasteJobScreen from "@/screens/PasteJobScreen";
+import UploadQuoteScreen from "@/screens/UploadQuoteScreen";
 import VehicleDetailScreen from "@/screens/VehicleDetailScreen";
 import VehicleEditScreen from "@/screens/VehicleEditScreen";
 import VehicleSearchScreen from "@/screens/VehicleSearchScreen";
@@ -371,6 +372,13 @@ export default function AppNavigator() {
                 name="PasteJob"
                 component={PasteJobScreen}
                 options={{ title: "Paste job" }}
+              />
+            )}
+            {role === "admin" && (
+              <Stack.Screen
+                name="UploadQuote"
+                component={UploadQuoteScreen}
+                options={{ title: "Upload quote" }}
               />
             )}
           </>

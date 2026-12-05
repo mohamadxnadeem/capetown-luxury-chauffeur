@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createBooking,
+  createBookingFromQuote,
   createBookingFromText,
   fetchAdminBooking,
   fetchAdminBookings,
@@ -12,6 +13,7 @@ import {
   updateBooking,
 } from "@/api/bookings";
 import type {
+  BookingFromQuotePayload,
   BookingFromTextPayload,
   BookingStatus,
   CreateBookingPayload,
@@ -143,6 +145,20 @@ export function useCreateBookingFromText() {
   return useMutation({
     mutationFn: (payload: BookingFromTextPayload) =>
       createBookingFromText(payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "bookings"] });
+      qc.invalidateQueries({ queryKey: ["admin", "vehicles-available"] });
+      qc.invalidateQueries({ queryKey: ["admin", "vehicle-unavailable-dates"] });
+      qc.invalidateQueries({ queryKey: ["admin", "vehicle-booked-slots"] });
+    },
+  });
+}
+
+export function useCreateBookingFromQuote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: BookingFromQuotePayload) =>
+      createBookingFromQuote(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", "bookings"] });
       qc.invalidateQueries({ queryKey: ["admin", "vehicles-available"] });
