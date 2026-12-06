@@ -878,7 +878,7 @@ export interface BookingFromTextResponse {
 export interface BookingFromQuotePayload {
   fileUri: string;
   filename: string;
-  mimeType: "image/jpeg" | "image/png";
+  mimeType: "image/jpeg" | "image/png" | "application/pdf";
   car_id?: number | null;
 }
 

@@ -10,6 +10,8 @@ import { Button, Text } from "react-native-paper";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as ImagePicker from "expo-image-picker";
+import * as DocumentPicker from "expo-document-picker";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useBookingFormOptions, useCreateBookingFromQuote } from "@/hooks/useBookings";
 import { formatApiError } from "@/api/errors";
 import type { BookingFromTextMissing, CarOption } from "@/api/types";
@@ -23,10 +25,20 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Picked = {
   uri: string;
   filename: string;
-  mimeType: "image/jpeg" | "image/png";
+  mimeType: "image/jpeg" | "image/png" | "application/pdf";
+  // Only known for PDFs; shown on the file card.
+  size?: number;
 };
 
-// The backend takes JPEG, PNG or WebP. Send PNG only when it really is a PNG;
+const MAX_BYTES = 10 * 1024 * 1024;
+
+function formatSize(bytes?: number): string {
+  if (bytes == null) return "";
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// Images: the backend takes JPEG, PNG or WebP. Send PNG only when it really is a PNG;
 // everything else (HEIC, unknown) goes as JPEG. The picker is asked for
 // quality < 1 so iOS re-encodes HEIC photos to real JPEG files.
 function toPicked(asset: ImagePicker.ImagePickerAsset): Picked {
@@ -88,9 +100,31 @@ export default function UploadQuoteScreen() {
     setNeedsCar(false);
   };
 
+  const pickPdf = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: "application/pdf",
+      copyToCacheDirectory: true,
+      multiple: false,
+    });
+    if (result.canceled || result.assets.length === 0) return;
+    const asset = result.assets[0];
+    if (asset.size != null && asset.size > MAX_BYTES) {
+      setMessage("That PDF is too big. Please choose one under 10 MB.");
+      return;
+    }
+    setFile({
+      uri: asset.uri,
+      filename: asset.name || `quote-${Date.now()}.pdf`,
+      mimeType: "application/pdf",
+      size: asset.size ?? undefined,
+    });
+    setMessage(null);
+    setNeedsCar(false);
+  };
+
   const submit = () => {
     if (!file) {
-      setMessage("Please choose the quote image first.");
+      setMessage("Please choose the quote PDF or image first.");
       return;
     }
     setMessage(null);
@@ -141,12 +175,29 @@ export default function UploadQuoteScreen() {
   return (
     <ScrollView contentContainerStyle={styles.content} style={styles.flex}>
       <Text style={styles.help}>
-        Choose a screenshot or photo of the client quote. A pending booking is
+        Choose a PDF, screenshot or photo of the client quote. A pending booking is
         created with no driver, using the dates, times, car and prices in the
         quote.
       </Text>
 
-      {file && (
+      {file && file.mimeType === "application/pdf" && (
+        <View style={styles.fileCard}>
+          <MaterialCommunityIcons
+            name="file-pdf-box"
+            size={40}
+            color={colors.primary}
+          />
+          <View style={styles.fileInfo}>
+            <Text style={styles.fileName} numberOfLines={2}>
+              {file.filename}
+            </Text>
+            {file.size != null && (
+              <Text style={styles.fileSize}>{formatSize(file.size)}</Text>
+            )}
+          </View>
+        </View>
+      )}
+      {file && file.mimeType !== "application/pdf" && (
         <Image
           source={{ uri: file.uri }}
           style={styles.preview}
@@ -162,7 +213,7 @@ export default function UploadQuoteScreen() {
           disabled={mutation.isPending}
           style={styles.pickBtn}
         >
-          {file ? "Change image" : "Choose image"}
+          Choose image
         </Button>
         <Button
           mode="outlined"
@@ -174,6 +225,15 @@ export default function UploadQuoteScreen() {
           Take photo
         </Button>
       </View>
+      <Button
+        mode="outlined"
+        icon="file-pdf-box"
+        onPress={pickPdf}
+        disabled={mutation.isPending}
+        style={styles.pdfBtn}
+      >
+        Choose PDF
+      </Button>
 
       {needsCar && (
         <Text style={styles.needCar}>Please pick the car for this job.</Text>
@@ -245,6 +305,19 @@ const styles = StyleSheet.create({
   },
   pickRow: { flexDirection: "row", gap: 10 },
   pickBtn: { flex: 1 },
+  pdfBtn: { marginTop: 10 },
+  fileCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    marginBottom: 12,
+  },
+  fileInfo: { flex: 1 },
+  fileName: { fontWeight: "600" },
+  fileSize: { color: colors.muted, fontSize: 12, marginTop: 2 },
   carBtn: { marginTop: 14, alignSelf: "stretch" },
   needCar: { color: colors.bookedText, marginTop: 14, fontWeight: "600" },
   error: { color: colors.bookedText, marginTop: 14 },
