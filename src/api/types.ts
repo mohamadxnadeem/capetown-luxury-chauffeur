@@ -872,6 +872,16 @@ export interface BookingFromTextResponse {
   warnings: string[];
 }
 
+// POST /api/admin/bookings/from-quote/ (contract 2026-12-05-quote-upload-booking)
+// Multipart: `file` (jpeg/png) plus optional `car_id`. Response and 422 body
+// reuse BookingFromTextResponse and BookingFromTextMissing.
+export interface BookingFromQuotePayload {
+  fileUri: string;
+  filename: string;
+  mimeType: "image/jpeg" | "image/png" | "application/pdf";
+  car_id?: number | null;
+}
+
 export interface CarOption {
   id: number;
   title: string;

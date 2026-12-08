@@ -212,6 +212,7 @@ export default function HomeScreen() {
           </TouchableOpacity>
 
           {role === "admin" && (
+            <>
             <View style={styles.ctaRow2}>
               <TouchableOpacity
                 activeOpacity={0.85}
@@ -221,6 +222,16 @@ export default function HomeScreen() {
                 <Text style={styles.ctaHalfTitle}>Paste job</Text>
                 <Text style={styles.ctaSubtitle}>Create a booking from text</Text>
               </TouchableOpacity>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => navigation.navigate("UploadQuote")}
+                style={styles.ctaHalf}
+              >
+                <Text style={styles.ctaHalfTitle}>Upload quote</Text>
+                <Text style={styles.ctaSubtitle}>From a PDF or photo</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.ctaRow2}>
               <TouchableOpacity
                 activeOpacity={0.85}
                 onPress={() =>
@@ -233,7 +244,9 @@ export default function HomeScreen() {
                 <Text style={styles.ctaHalfTitle}>Open HQ</Text>
                 <Text style={styles.ctaSubtitle}>Opens in your browser</Text>
               </TouchableOpacity>
+              <View style={{ flex: 1 }} />
             </View>
+            </>
           )}
 
           {/* Upcoming this week — one flat list, sorted by start date so the
