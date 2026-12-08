@@ -228,7 +228,7 @@ export default function HomeScreen() {
                 style={styles.ctaHalf}
               >
                 <Text style={styles.ctaHalfTitle}>Upload quote</Text>
-                <Text style={styles.ctaSubtitle}>Booking from a photo</Text>
+                <Text style={styles.ctaSubtitle}>From a PDF or photo</Text>
               </TouchableOpacity>
             </View>
             <View style={styles.ctaRow2}>
